@@ -125,7 +125,7 @@ npm run build
 2. Import it into [Vercel](https://vercel.com/).
 3. *(Optional)* Add environment variables for live AI summaries:
    - `GEMINI_API_KEY` = your Google Gemini API key
-   - `GEMINI_MODEL` = `gemini-2.5-flash`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
 4. Deploy. `vercel.json` handles `/api/analyze` routing automatically.
 
 ## Security & License
