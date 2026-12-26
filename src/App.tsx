@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Loader2, Search, Shield, Snowflake } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Search, Snowflake } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { ResultsCard } from "./components/ResultsCard";
 import { RiskScenarios } from "./components/RiskScenarios";
@@ -545,9 +545,21 @@ export function App() {
           </div>
 
           <div className="mt-10 grid gap-8 text-xs text-slate-300 sm:grid-cols-3">
-            <div className="flex items-center gap-2.5 text-white">
-              <Shield className="h-5 w-5 text-rose-300" />
+            <div className="flex items-center gap-3 text-white">
+              <img src="/logo.svg" alt="YetiLens logo" className="h-6 w-6 rounded-md" />
               <span className="font-semibold uppercase tracking-wide">YetiLens</span>
+              <span className="text-white/30">×</span>
+              <span className="inline-flex items-center gap-1.5 text-slate-200" aria-label="Sui Network">
+                <svg
+                  viewBox="0 0 24 30"
+                  className="h-4 w-3.5 text-[#4DA2FF]"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12.6 1.2a.8.8 0 0 0-1.2 0C8.4 4.8 2 12.8 2 18.8 2 24.4 6.5 29 12 29s10-4.6 10-10.2c0-6-6.4-14-9.4-17.6ZM12 26c-3.9 0-7-3.2-7-7.1 0-3.1 2.7-7.5 7-13 4.3 5.5 7 9.9 7 13 0 3.9-3.1 7.1-7 7.1Zm3.1-9.2c-.4-.6-.9-1.2-1.4-1.8-.3-.4-.9-.4-1.2 0-.5.6-1 1.2-1.4 1.8-.8 1.2-1.1 2.3-.7 3.5.4 1.2 1.5 2 2.8 2 1.8 0 3.1-1.6 2.9-3.4-.1-.7-.4-1.4-1-2.1Z" />
+                </svg>
+                <span className="font-medium tracking-wide">Sui</span>
+              </span>
             </div>
             <div className="mono-label space-y-2">
               <p>Read-only Sui Move ABI inspection</p>
