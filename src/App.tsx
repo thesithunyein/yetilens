@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Loader2, Search, Shield } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Search, Shield, Snowflake } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { ResultsCard } from "./components/ResultsCard";
 import { RiskScenarios } from "./components/RiskScenarios";
@@ -252,6 +252,16 @@ export function App() {
               </button>
             ))}
           </div>
+
+          <a
+            href="https://hackathon.lofitheyeti.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="mono-label mt-5 inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-sky-400/10 px-3.5 py-1 text-[11px] text-sky-200 transition hover:border-sky-300/50 hover:bg-sky-400/20"
+          >
+            <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+            <span>CLAY Hackathon III · AI Product · Lofi × Sui</span>
+          </a>
 
           {error && (
             <div
