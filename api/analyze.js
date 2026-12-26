@@ -1,5 +1,6 @@
 // Vercel Serverless Function: POST /api/analyze
-// Calls Google Gemini API server-side so GEMINI_API_KEY is never exposed to browsers.
+// Calls Google Gemini API server-side with automatic fallback models so GEMINI_API_KEY
+// is never exposed to browsers and transient 503 demand spikes do not break live analysis.
 
 const ALLOWED_LEVELS = new Set(["Low", "Medium", "High", "Critical"]);
 
@@ -36,8 +37,6 @@ export default async function handler(req, res) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-
     if (!apiKey) {
       return res.status(200).json({
         summary: buildFallbackSummary({ packageId, network, flags, modules, riskLevel }),
@@ -45,6 +44,9 @@ export default async function handler(req, res) {
         note: "Static rule summary active."
       });
     }
+
+    const preferred = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const candidates = [...new Set([preferred, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"])];
 
     const formattedFlags =
       Array.isArray(flags) && flags.length > 0
@@ -69,46 +71,50 @@ export default async function handler(req, res) {
       "End with the overall risk level: Low, Medium, High, or Critical."
     ].join("\n");
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    let lastErr = "";
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 320
+    for (const model of candidates) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            maxOutputTokens: 320
+          }
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) {
+          return res.status(200).json({
+            summary: text,
+            source: "gemini-live",
+            model
+          });
         }
-      })
-    });
+        lastErr = `${model} returned an empty response.`;
+        continue;
+      }
 
-    if (!response.ok) {
       const errText = await response.text();
-      return res.status(200).json({
-        summary: buildFallbackSummary({ packageId, network, flags, modules, riskLevel }),
-        source: "deterministic-fallback",
-        note: `Gemini API returned ${response.status}; fell back to deterministic summary. ${errText.slice(0, 120)}`
-      });
-    }
-
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-
-    if (!text) {
-      return res.status(200).json({
-        summary: buildFallbackSummary({ packageId, network, flags, modules, riskLevel }),
-        source: "deterministic-fallback",
-        note: "Gemini returned an empty response; showing deterministic summary."
-      });
+      lastErr = `${model} returned ${response.status}: ${errText.slice(0, 120)}`;
+      // Retry next model only for transient capacity/availability errors
+      if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
+        break;
+      }
     }
 
     return res.status(200).json({
-      summary: text,
-      source: "gemini-live",
-      model
+      summary: buildFallbackSummary({ packageId, network, flags, modules, riskLevel }),
+      source: "deterministic-fallback",
+      note: `Live summarization unavailable (${lastErr}); showing static rule summary.`
     });
   } catch (err) {
     return res.status(500).json({
