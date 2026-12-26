@@ -544,7 +544,17 @@ export function App() {
               <p>No wallets or logins required</p>
             </div>
             <div className="mono-label sm:text-right">
-              <p>Built for CLAY Hackathon III · AI Product track · Read-only Sui security intelligence.</p>
+              <p>
+                Built for CLAY Hackathon III · AI Product track ·{" "}
+                <a
+                  href="https://x.com/lofitheyeti"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-white/30 underline-offset-4 hover:text-white"
+                >
+                  @lofitheyeti
+                </a>
+              </p>
             </div>
           </div>
 
