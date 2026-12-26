@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/faqsection.tsx","./src/components/navbar.tsx","./src/components/resultscard.tsx","./src/components/riskbadge.tsx","./src/components/riskscenarios.tsx","./src/lib/analyzer.ts","./src/lib/report.ts","./src/lib/sui.ts","./src/lib/types.ts"],"version":"5.9.3"}
