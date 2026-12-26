@@ -125,6 +125,13 @@ export function ResultsCard({ result, aiSummary, aiLoading }: ResultsCardProps) 
         {!aiLoading && aiSummary?.note && (
           <p className="mono-label mt-3 text-[11px] text-slate-400">{aiSummary.note}</p>
         )}
+        {!aiLoading && (
+          <p className="mono-label mt-3 text-[10px] text-slate-400">
+            Report generated {new Date(result.scannedAt).toLocaleString()} via live Sui{" "}
+            {result.network} RPC +{" "}
+            {aiSummary?.source === "gemini-live" ? "Gemini live analysis" : "static rule summary"}.
+          </p>
+        )}
       </div>
 
       {/* Risk Flags */}

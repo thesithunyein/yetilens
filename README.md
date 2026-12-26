@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <strong>Live App:</strong> <a href="https://yetilens.vercel.app/">yetilens.vercel.app</a> ·
+  <strong>GitHub:</strong> <a href="https://github.com/thesithunyein/yetilens">thesithunyein/yetilens</a> ·
+  <strong>Track:</strong> AI Product (CLAY Hackathon III)
+</p>
+
+<p align="center">
   <img alt="Track" src="https://img.shields.io/badge/CLAY_Hackathon_III-AI_Product-0A0E17?style=flat-square" />
   <img alt="Network" src="https://img.shields.io/badge/Sui-Mainnet_%26_Testnet-1B2E6B?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-A63F46?style=flat-square" />
