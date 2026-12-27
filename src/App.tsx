@@ -54,7 +54,7 @@ const TRUST_POINTS = [
   },
   {
     n: "3.",
-    title: "Server-side AI keys",
+    title: "Server-side keys only",
     desc: "Language analysis runs server-side through /api/analyze so credentials never reach the browser."
   },
   {
@@ -69,10 +69,12 @@ export function App() {
   const [network, setNetwork] = useState<SuiNetwork>("mainnet");
   const [packageId, setPackageId] = useState("");
   const [scanning, setScanning] = useState(false);
+  const [scanStep, setScanStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [aiSummary, setAiSummary] = useState<AiSummaryResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiLatencyMs, setAiLatencyMs] = useState<number | null>(null);
 
   const focusScanner = () => {
     document.getElementById("scanner")?.scrollIntoView({ behavior: "smooth" });
@@ -83,18 +85,27 @@ export function App() {
     setError(null);
     setResult(null);
     setAiSummary(null);
+    setAiLatencyMs(null);
     setScanning(true);
+    setScanStep(`Fetching normalized modules from Sui ${targetNet}...`);
 
     try {
       const { packageId: normalizedId, modules, latencyMs } = await fetchNormalizedModules(
         targetId,
         targetNet
       );
+      setScanStep("Running deterministic risk engine...");
       const analysis = analyzeMoveModules(normalizedId, targetNet, modules, latencyMs);
       setResult(analysis);
       setScanning(false);
+      setScanStep(null);
+
+      window.setTimeout(() => {
+        document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
 
       setAiLoading(true);
+      const aiStart = performance.now();
       try {
         const res = await fetch("/api/analyze", {
           method: "POST",
@@ -107,6 +118,7 @@ export function App() {
             modules: analysis.modules.map((m) => m.name)
           })
         });
+        setAiLatencyMs(Math.round(performance.now() - aiStart));
 
         if (res.ok) {
           const data = (await res.json()) as AiSummaryResult;
@@ -115,10 +127,11 @@ export function App() {
           setAiSummary({
             summary: buildDeterministicSummary(analysis),
             source: "deterministic-fallback",
-            note: "Analysis endpoint unavailable locally; showing deterministic summary."
+            note: "Live summary endpoint unavailable; showing deterministic rule summary."
           });
         }
       } catch {
+        setAiLatencyMs(Math.round(performance.now() - aiStart));
         setAiSummary({
           summary: buildDeterministicSummary(analysis),
           source: "deterministic-fallback",
@@ -129,6 +142,7 @@ export function App() {
       }
     } catch (err) {
       setScanning(false);
+      setScanStep(null);
       setAiLoading(false);
       setError(err instanceof Error ? err.message : "Failed to scan package.");
     }
@@ -146,11 +160,13 @@ export function App() {
     void runScan(sample.id, sample.network);
   };
 
+  const altNetwork: SuiNetwork = network === "mainnet" ? "testnet" : "mainnet";
+
   return (
     <div className="min-h-screen bg-obsidian text-white">
       <Navbar onFocusScanner={focusScanner} />
 
-      {/* HERO SECTION (Animated Ankar mesh + looping background video + live scanner) */}
+      {/* HERO SECTION */}
       <section
         id="scanner"
         className="ankar-mesh grain-overlay relative flex min-h-[92vh] flex-col justify-between overflow-hidden px-4 pb-12 pt-28 sm:px-8"
@@ -173,7 +189,7 @@ export function App() {
         <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
           <div className="mono-label mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1.5 text-[11px] text-slate-200 backdrop-blur">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            Security intelligence for Sui Move
+            Live Move package risk intelligence
           </div>
 
           <h1 className="serif-display text-5xl font-normal leading-[1.03] text-white sm:text-7xl">
@@ -183,8 +199,8 @@ export function App() {
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-200/90 sm:text-base">
-            Paste a Mainnet or Testnet Package ID to inspect privileged capabilities, upgrade
-            authority, shared-object mutations, and withdrawal controls in seconds.
+            Paste any Package ID to inspect capabilities, upgrade authority, shared-object
+            mutations, and withdrawal paths in seconds.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-9 w-full">
@@ -239,6 +255,17 @@ export function App() {
             </div>
           </form>
 
+          {scanning && scanStep && (
+            <div className="mono-label mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-[11px] text-slate-200 backdrop-blur">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+              <span>{scanStep}</span>
+            </div>
+          )}
+
+          <p className="mono-label mt-4 max-w-2xl text-[11px] text-slate-300/85">
+            Deterministic ABI rules first, then plain-English summary with exact module citations. Zero wallet. Mainnet &amp; Testnet.
+          </p>
+
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className="mono-label text-[11px] text-slate-400">Try:</span>
             {SAMPLE_PACKAGES.map((sample) => (
@@ -260,24 +287,52 @@ export function App() {
             className="mono-label mt-5 inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-sky-400/10 px-3.5 py-1 text-[11px] text-sky-200 transition hover:border-sky-300/50 hover:bg-sky-400/20"
           >
             <Snowflake className="h-3.5 w-3.5 text-sky-300" />
-            <span>CLAY Hackathon III · AI Product · Lofi × Sui</span>
+            <span>CLAY Hackathon III &middot; AI Product &middot; Lofi &times; Sui</span>
           </a>
 
           {error && (
             <div
               role="alert"
-              className="mt-6 flex w-full items-start gap-3 rounded-2xl border border-red-400/40 bg-red-950/60 p-4 text-left backdrop-blur"
+              className="mt-6 flex w-full flex-col gap-3 rounded-2xl border border-red-400/40 bg-red-950/60 p-4 text-left backdrop-blur sm:flex-row sm:items-center sm:justify-between"
             >
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
-              <div>
-                <p className="text-sm font-medium text-red-100">Scan could not finish</p>
-                <p className="mt-1 text-xs text-red-200/90">{error}</p>
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
+                <div>
+                  <p className="text-sm font-medium text-red-100">Scan could not finish</p>
+                  <p className="mt-1 text-xs text-red-200/90">{error}</p>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {packageId.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNetwork(altNetwork);
+                      void runScan(packageId, altNetwork);
+                    }}
+                    className="mono-label rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] text-white transition hover:bg-white/20"
+                  >
+                    Try on {altNetwork}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleSample(SAMPLE_PACKAGES[0])}
+                  className="mono-label rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-slate-950 transition hover:bg-slate-200"
+                >
+                  Try 0x2 on Mainnet
+                </button>
               </div>
             </div>
           )}
 
           {result && (
-            <ResultsCard result={result} aiSummary={aiSummary} aiLoading={aiLoading} />
+            <ResultsCard
+              result={result}
+              aiSummary={aiSummary}
+              aiLoading={aiLoading}
+              aiLatencyMs={aiLatencyMs}
+            />
           )}
         </div>
 
@@ -374,7 +429,6 @@ export function App() {
                     stroke="rgba(255,255,255,0.45)"
                     strokeDasharray="3 4"
                   />
-                  {/* Animated traveling dots */}
                   <circle r="3.5" fill="#FDE047">
                     <animateMotion dur="2.6s" repeatCount="indefinite" path="M28 90 L210 90 L388 90" />
                   </circle>
@@ -406,10 +460,10 @@ export function App() {
         </div>
       </section>
 
-      {/* INTERACTIVE 5-TAB EXPANDING ACCORDION (Ankar Case Study Folder Tabs) */}
+      {/* INTERACTIVE 5-TAB EXPANDING ACCORDION */}
       <RiskScenarios onQuickScan={handleSample} />
 
-      {/* LIFECYCLE BAND (Ankar 3-column Fetch / Detect / Explain panels) */}
+      {/* LIFECYCLE BAND */}
       <section id="lifecycle" className="bg-mist px-4 pb-24 text-ink sm:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -471,7 +525,7 @@ export function App() {
         </div>
       </section>
 
-      {/* TRUST & SECURITY SECTION (Matches Ankar "Built for the work you can't afford to expose.") */}
+      {/* TRUST & SECURITY SECTION */}
       <section id="security" className="bg-mist px-4 pb-24 text-ink sm:px-8">
         <div className="mx-auto max-w-6xl border-t border-slate-300/70 pt-16">
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
@@ -548,7 +602,7 @@ export function App() {
             <div className="flex items-center gap-3 text-white">
               <img src="/logo.svg" alt="YetiLens logo" className="h-6 w-6 rounded-md" />
               <span className="font-semibold uppercase tracking-wide">YetiLens</span>
-              <span className="text-white/30">×</span>
+              <span className="text-white/30">&times;</span>
               <span className="inline-flex items-center gap-1.5 text-slate-200" aria-label="Sui Network">
                 <svg
                   viewBox="0 0 24 30"
@@ -563,11 +617,11 @@ export function App() {
             </div>
             <div className="mono-label space-y-2">
               <p>Read-only Sui Move ABI inspection</p>
-              <p>No wallets or logins required</p>
+              <p>MIT &middot; No wallets or logins required</p>
             </div>
             <div className="mono-label sm:text-right">
               <p>
-                Built for CLAY Hackathon III · AI Product track ·{" "}
+                Built for CLAY Hackathon III &middot; AI Product track &middot;{" "}
                 <a
                   href="https://x.com/lofitheyeti"
                   target="_blank"
