@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Live App:</strong> <a href="https://yetilens.vercel.app/">yetilens.vercel.app</a> ·
+  <strong>Live App:</strong> <a href="https://yetilens.sithunyein.com/">yetilens.sithunyein.com</a> ·
   <strong>GitHub:</strong> <a href="https://github.com/thesithunyein/yetilens">thesithunyein/yetilens</a> ·
   <strong>Track:</strong> AI Product (CLAY Hackathon III)
 </p>
