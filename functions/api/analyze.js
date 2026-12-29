@@ -91,7 +91,7 @@ export async function onRequest({ request, env }) {
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            maxOutputTokens: 320
+            maxOutputTokens: 800
           }
         })
       });
