@@ -22,6 +22,16 @@
   <img alt="Read-only" src="https://img.shields.io/badge/Mode-Read--only-10B981?style=flat-square" />
 </p>
 
+## For judges
+
+- **Live app:** https://yetilens.sithunyein.com
+- **Track:** AI Product (CLAY Hackathon III, Lofi the Yeti x Sui)
+- **Fastest live check (no wallet needed):**
+  1. Keep **Mainnet** selected and click **LOFI Token (Mainnet)** (`0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503`) or **Sui Framework (0x2)**.
+  2. Check the **Security Summary** badge: `Live analysis · gemini-3.5-flash-lite` confirms a live server-side Gemini call (not canned output).
+  3. Inspect **Key Findings**, open **Raw ABI**, and test **Copy Report**.
+- **Hosting:** Cloudflare Workers Free with server-side `/api/analyze` and deterministic fallback when no API key is configured.
+
 ## 60-Second Verification Loop
 
 1. Open the live web app (or run locally via `npm install && npm run dev`).
@@ -44,7 +54,7 @@ flowchart LR
   UI -->|"sui_getNormalizedMoveModulesByPackage"| RPC["Sui Fullnode RPC (Mainnet / Testnet)"]
   RPC -->|"Normalized Move ABI"| Analyzer["Deterministic Risk Engine (src/lib/analyzer.ts)"]
   Analyzer -->|"Flags + Modules + Score"| UI
-  Analyzer -->|"POST /api/analyze"| API["Vercel Serverless (/api/analyze.js)"]
+  Analyzer -->|"POST /api/analyze"| API["Cloudflare Worker (/api/analyze)"]
   API -->|"GEMINI_API_KEY set"| Gemini["Google Gemini API"]
   API -->|"No key / offline"| Fallback["Deterministic Summary Fallback"]
   Gemini --> UI
@@ -108,7 +118,7 @@ yetilens/
 ├── LICENSE                   # MIT License
 ├── README.md                 # Judge-ready documentation
 ├── SECURITY.md               # Security posture & disclosure policy
-├── vercel.json               # Serverless /api + SPA rewrites
+├── worker.js                 # Cloudflare Worker entry point (/api/analyze + static assets)
 └── package.json              # Vite + React + TypeScript + @mysten/sui
 ```
 
@@ -125,14 +135,19 @@ Verify TypeScript and production bundle:
 npm run build
 ```
 
-## Deploy to Vercel
+## Deploy to Cloudflare Workers
+
+1. Push this repo to GitHub.
+2. Deploy with Wrangler (`npx wrangler deploy`), pointing static assets to `dist/` and entry to `worker.js`.
+3. Set secrets in Cloudflare Workers:
+   - `GEMINI_API_KEY` (optional; enables `gemini-live` summaries)
+   - `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`)
+4. `/api/analyze` handles server-side summarization while keeping API keys off the client.
 
 1. Push this repository to GitHub (public).
-2. Import it into [Vercel](https://vercel.com/).
 3. *(Optional)* Add environment variables for live AI summaries:
    - `GEMINI_API_KEY` = your Google Gemini API key
    - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
-4. Deploy. `vercel.json` handles `/api/analyze` routing automatically.
 
 ## Security & License
 

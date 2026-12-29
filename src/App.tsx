@@ -12,6 +12,7 @@ const HERO_VIDEO_URL =
   "https://res.cloudinary.com/gaanqpbt/video/upload/v1794409104/Hero-Video-comp.mp4";
 
 const SAMPLE_PACKAGES: Array<{ label: string; id: string; network: SuiNetwork }> = [
+  { label: "LOFI Token (Mainnet)", id: "0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503", network: "mainnet" },
   { label: "Sui Framework (0x2)", id: "0x2", network: "mainnet" },
   { label: "Sui System (0x3)", id: "0x3", network: "mainnet" },
   {
