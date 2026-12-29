@@ -1,14 +1,28 @@
-# YetiLens
+<p align="center">
+  <img src="./public/yetilens-logo.svg" width="84" height="84" alt="YetiLens logo" />
+</p>
 
-**Zero-wallet, read-only Move package risk scanner for Sui Mainnet and Testnet.**
+<h1 align="center">YetiLens</h1>
 
-Paste any Sui Package ID to inspect privileged capabilities, upgrade authority, supply/restriction controls, mutable shared-object entry points, and withdrawal paths directly from live **Sui GraphQL RPC**. Deterministic ABI rules run first, then a server-side **Gemini 3.5 Flash-Lite** endpoint translates flagged signatures into a plain-English risk brief with exact module citations and one-click Markdown export.
+<p align="center">
+  <strong>Zero-wallet, read-only Move package risk scanner for Sui Mainnet and Testnet.</strong>
+</p>
 
-- **Live app:** https://yetilens.sithunyein.com
-- **58s demo:** https://youtu.be/0PVPGq4lDRg
-- **Repository:** https://github.com/thesithunyein/yetilens
-- **Track:** CLAY Hackathon III (Lofi the Yeti x Sui) · AI Product
-- **License:** MIT
+<p align="center">
+  <a href="https://yetilens.sithunyein.com"><img src="https://img.shields.io/badge/Live_App-yetilens.sithunyein.com-10b981?style=flat-square" alt="Live App" /></a>
+  <a href="https://youtu.be/0PVPGq4lDRg"><img src="https://img.shields.io/badge/Demo-58s_YouTube-ef4444?style=flat-square" alt="Demo Video" /></a>
+  <img src="https://img.shields.io/badge/Sui-GraphQL_RPC-3b82f6?style=flat-square" alt="Sui GraphQL RPC" />
+  <img src="https://img.shields.io/badge/AI-Gemini_3.5_Flash--Lite-6366f1?style=flat-square" alt="Gemini 3.5 Flash-Lite" />
+  <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  <a href="https://yetilens.sithunyein.com">Live App</a> &middot;
+  <a href="https://youtu.be/0PVPGq4lDRg">58s Demo</a> &middot;
+  <a href="#for-judges">For Judges</a> &middot;
+  <a href="#architecture">Architecture</a> &middot;
+  <a href="#limitations--honest-scope">Limitations</a>
+</p>
 
 ## For judges
 
