@@ -44,14 +44,14 @@
 
 - **Problem:** Everyday Sui users and builders interact with published Move packages without knowing whether a package holds an `UpgradeCap`, mint/freeze authority, or unguarded withdrawal entry points. Raw block-explorer ABIs are difficult to read under time pressure.
 - **Who it helps:** Retail users checking a protocol before signing, hackathon judges screening submissions, and developers performing fast pre-review sanity checks on testnet or mainnet packages.
-- **Why this design:** Zero wallet connections, zero stored user data, fast read-only JSON-RPC checks, and transparent reporting of what automated ABI inspection can and cannot confirm.
+- **Why this design:** Zero wallet connections, zero stored user data, fast read-only GraphQL RPC checks, and transparent reporting of what automated ABI inspection can and cannot confirm.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   User["User / Judge Browser"] --> UI["YetiLens UI (Vite + React + TS)"]
-  UI -->|"sui_getNormalizedMoveModulesByPackage"| RPC["Sui Fullnode RPC (Mainnet / Testnet)"]
+  UI -->|"package.modules (GraphQL)"| RPC["Sui Fullnode RPC (Mainnet / Testnet)"]
   RPC -->|"Normalized Move ABI"| Analyzer["Deterministic Risk Engine (src/lib/analyzer.ts)"]
   Analyzer -->|"Flags + Modules + Score"| UI
   Analyzer -->|"POST /api/analyze"| API["Cloudflare Worker (/api/analyze)"]
@@ -137,17 +137,9 @@ npm run build
 
 ## Deploy to Cloudflare Workers
 
-1. Push this repo to GitHub.
-2. Deploy with Wrangler (`npx wrangler deploy`), pointing static assets to `dist/` and entry to `worker.js`.
-3. Set secrets in Cloudflare Workers:
-   - `GEMINI_API_KEY` (optional; enables `gemini-live` summaries)
-   - `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`)
-4. `/api/analyze` handles server-side summarization while keeping API keys off the client.
-
-1. Push this repository to GitHub (public).
-3. *(Optional)* Add environment variables for live AI summaries:
-   - `GEMINI_API_KEY` = your Google Gemini API key
-   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
+1. Install dependencies and build: `npm install && npm run build`
+2. Set your Gemini key as a Worker secret: `npx wrangler secret put GEMINI_API_KEY`
+3. Deploy: `npx wrangler deploy` (uses `wrangler.jsonc`, `worker.js`, and `dist/`)
 
 ## Security & License
 

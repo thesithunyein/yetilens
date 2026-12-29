@@ -75,6 +75,7 @@ export async function onRequest({ request, env }) {
       "Write a clear, plain-English security summary in 4-6 sentences.",
       "Explain the risks in simple language that normal users can understand.",
       "Do not invent risks that are not listed.",
+      "Only cite what is visible in the normalized ABI; do not claim a function lacks body-level access control or OTW guards based on its name alone.",
       "End with the overall risk level: Low, Medium, High, or Critical."
     ].join("\n");
 
