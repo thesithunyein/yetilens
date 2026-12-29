@@ -1,147 +1,136 @@
-<p align="center">
-  <img src="./public/logo.svg" width="84" height="84" alt="YetiLens Logo" />
-</p>
+# YetiLens
 
-<h1 align="center">YetiLens</h1>
+**Zero-wallet, read-only Move package risk scanner for Sui Mainnet and Testnet.**
 
-<p align="center">
-  <strong>Security intelligence for Sui Move.</strong><br />
-  Paste any Sui Mainnet or Testnet Package ID to inspect privileged capabilities, upgrade authority, and withdrawal controls with a concise risk brief.
-</p>
+Paste any Sui Package ID to inspect privileged capabilities, upgrade authority, supply/restriction controls, mutable shared-object entry points, and withdrawal paths directly from live **Sui GraphQL RPC**. Deterministic ABI rules run first, then a server-side **Gemini 3.5 Flash-Lite** endpoint translates flagged signatures into a plain-English risk brief with exact module citations and one-click Markdown export.
 
-<p align="center">
-  <strong>Live App:</strong> <a href="https://yetilens.sithunyein.com/">yetilens.sithunyein.com</a> ·
-  <strong>GitHub:</strong> <a href="https://github.com/thesithunyein/yetilens">thesithunyein/yetilens</a> ·
-  <strong>Track:</strong> AI Product (CLAY Hackathon III)
-</p>
-
-<p align="center">
-  <img alt="Track" src="https://img.shields.io/badge/CLAY_Hackathon_III-AI_Product-0A0E17?style=flat-square" />
-  <img alt="Network" src="https://img.shields.io/badge/Sui-Mainnet_%26_Testnet-1B2E6B?style=flat-square" />
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-A63F46?style=flat-square" />
-  <img alt="Read-only" src="https://img.shields.io/badge/Mode-Read--only-10B981?style=flat-square" />
-</p>
+- **Live app:** https://yetilens.sithunyein.com
+- **58s demo:** https://youtu.be/0PVPGq4lDRg
+- **Repository:** https://github.com/thesithunyein/yetilens
+- **Track:** CLAY Hackathon III (Lofi the Yeti x Sui) · AI Product
+- **License:** MIT
 
 ## For judges
 
-- **58s demo:** https://youtu.be/0PVPGq4lDRg
-- **Live app:** https://yetilens.sithunyein.com
-- **Track:** AI Product (CLAY Hackathon III, Lofi the Yeti x Sui)
-- **Fastest live check (no wallet needed):**
-  1. Keep **Mainnet** selected and click **LOFI Token (Mainnet)** (`0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503`) or **Sui Framework (0x2)**.
-  2. Check the **Security Summary** badge: `Live analysis · gemini-3.5-flash-lite` confirms a live server-side Gemini call (not canned output).
-  3. Inspect **Key Findings**, open **Raw ABI**, and test **Copy Report**.
-- **Hosting:** Cloudflare Workers Free with server-side `/api/analyze` and deterministic fallback when no API key is configured.
+Verify the full live pipeline in under 30 seconds (no wallet, login, or extension needed):
 
-## 60-Second Verification Loop
+1. Open [yetilens.sithunyein.com](https://yetilens.sithunyein.com) on **Mainnet**.
+2. Click **LOFI Token (Mainnet)** (`0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503`).
+3. Confirm the live **Sui GraphQL RPC** scan returns **22/100 (Medium)** with flag `LOFI::mint` and a **plain-English summary** badged `Live analysis · gemini-3.5-flash-lite`.
+4. Click **Copy Markdown Report** and expand **Inspect raw Move ABI**.
+5. Repeat on **Sui Framework (0x2)** or switch to **Testnet** and click **Lofi Slide (Testnet)**.
 
-1. Open the live web app (or run locally via `npm install && npm run dev`).
-2. Keep **Mainnet** selected and click **Sui Framework (0x2)** or paste any published Sui Package ID.
-3. Review the **Risk Level badge** (`Low` / `Medium` / `High` / `Critical`), module metrics, and detected flags with exact `module::identifier` citations.
-4. Read the **Security Summary** (labeled `Live analysis` when `GEMINI_API_KEY` is configured on the server, or `Static analysis` when running in deterministic fallback mode).
-5. Expand **Inspect raw Move module ABI** to verify the underlying Sui RPC data, then click **Copy Report** to export a Markdown brief.
+## The problem
 
-## Problem, Who & Why
+Most Sui users and builders sign transactions against Move packages without reading raw module ABIs or checking which privileged capabilities exist. Explorers expose low-level structs and functions, but answering basic safety questions ("Is there an `AdminCap`?", "Can supply be minted or accounts frozen?", "Are shared objects mutated without a capability parameter?") still takes manual code inspection.
 
-- **Problem:** Everyday Sui users and builders interact with published Move packages without knowing whether a package holds an `UpgradeCap`, mint/freeze authority, or unguarded withdrawal entry points. Raw block-explorer ABIs are difficult to read under time pressure.
-- **Who it helps:** Retail users checking a protocol before signing, hackathon judges screening submissions, and developers performing fast pre-review sanity checks on testnet or mainnet packages.
-- **Why this design:** Zero wallet connections, zero stored user data, fast read-only GraphQL RPC checks, and transparent reporting of what automated ABI inspection can and cannot confirm.
+At the same time, passing raw smart contract source or blind prompts straight to an LLM produces inconsistent, unverifiable claims.
+
+## What YetiLens is
+
+YetiLens is a lightweight, read-only web scanner that separates **deterministic evidence extraction** from **AI explanation**:
+
+1. **Fetch live ABI:** Queries Sui Foundation's public **GraphQL RPC** (`graphql.mainnet.sui.io/graphql` and `graphql.testnet.sui.io/graphql`) with pagination for multi-module packages like `0x2`.
+2. **Analyze deterministically:** Runs static rule checks across every normalized module, struct, ability, visibility, and parameter signature to compute a transparent 0-100 risk score and severity band (`Low`, `Medium`, `High`, `Critical`).
+3. **Explain in plain English:** Sends only the normalized flags and module metadata to a **Cloudflare Worker** (`/api/analyze`), which calls **Gemini 3.5 Flash-Lite** server-side and returns a readable 4-6 sentence risk brief. If no API key is configured or an upstream outage occurs, it degrades cleanly to a deterministic rule summary.
+
+## Why it matters
+
+- **Verifiable first, AI second:** Every AI sentence is grounded in concrete flags surfaced by deterministic rules and paired with an expandable **Raw ABI** view.
+- **No wallet friction:** Completely read-only. Users never connect a wallet or sign anything to inspect a package.
+- **Post-deprecation ready:** Built against **Sui GraphQL RPC** after Sui disabled legacy public JSON-RPC full nodes in July 2026.
+- **Zero client key exposure:** `GEMINI_API_KEY` lives exclusively as a Cloudflare Worker secret, never in browser bundles.
+
+## Who it is for
+
+- **Sui users and traders** checking a new token, NFT, or game package before connecting a wallet.
+- **Hackathon judges and reviewers** triaging unfamiliar Sui Move packages quickly.
+- **Move developers and auditors** grabbing a shareable Markdown ABI risk brief and capability inventory in seconds.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  User["User / Judge Browser"] --> UI["YetiLens UI (Vite + React + TS)"]
-  UI -->|"package.modules (GraphQL)"| RPC["Sui Fullnode RPC (Mainnet / Testnet)"]
-  RPC -->|"Normalized Move ABI"| Analyzer["Deterministic Risk Engine (src/lib/analyzer.ts)"]
-  Analyzer -->|"Flags + Modules + Score"| UI
-  Analyzer -->|"POST /api/analyze"| API["Cloudflare Worker (/api/analyze)"]
-  API -->|"GEMINI_API_KEY set"| Gemini["Google Gemini API"]
-  API -->|"No key / offline"| Fallback["Deterministic Summary Fallback"]
+  User["Browser (React + Vite)"] -->|"POST GraphQL query (package.modules)"| GQL["Sui Public GraphQL RPC<br/>Mainnet / Testnet"]
+  GQL -->|"Normalized modules, structs, fns"| Analyzer["Deterministic Rule Engine<br/>(src/lib/analyzer.ts)"]
+  Analyzer -->|"Risk score + exact flags"| UI["ResultsCard + Raw ABI<br/>+ Copy Markdown Report"]
+  Analyzer -->|"POST /api/analyze (flags + metadata)"| Worker["Cloudflare Worker<br/>(worker.js -> functions/api/analyze.js)"]
+  Worker -->|"Server-side secret GEMINI_API_KEY"| Gemini["Gemini 3.5 Flash-Lite<br/>(source: gemini-live)"]
+  Worker -.->|"Graceful fallback if unavailable"| Fallback["Deterministic Rule Summary<br/>(source: deterministic-fallback)"]
   Gemini --> UI
   Fallback --> UI
 ```
 
-## Risk Detection Matrix
+## Detection checks & scoring
 
-| Category | What It Checks | Typical Severity |
-|---|---|---|
-| **Admin Capabilities** | `AdminCap`, `OwnerCap`, `OperatorCap`, `ManagerCap`, and role-gated admin functions | `High` / `Medium` |
-| **Upgrade Authority** | `UpgradeCap`, `UpgradeTicket`, and upgrade or migration entry points | `High` |
-| **Mint, Burn & Freeze** | `TreasuryCap`, `MintCap`, `BurnCap`, `DenyList`, pause, and account restriction names | `High` / `Medium` |
-| **Mutable Shared / Key State** | Public or entry functions taking `&mut` references to `key` structs (excluding system helpers) | `Medium` / `Low` |
-| **Treasury & Withdrawals** | `withdraw`, `drain`, `sweep`, `rescue`, `public_transfer` patterns with or without capability guards | `Critical` / `High` |
+| Check category | Signal inspected in normalized ABI | Default severity |
+| --- | --- | --- |
+| Privileged capability | Structs matching `AdminCap` / owner authority patterns | High |
+| Upgrade authority | Exposed functions taking `UpgradeCap` / upgrade paths | High |
+| Supply or restriction | Public/entry functions matching mint, burn, pause, freeze, deny | High |
+| Mutable shared state | Public/entry functions taking `&mut` key-ability objects without a cap | Medium |
+| Withdrawal / transfer | Unrestricted transfer or withdraw function signatures | Critical / High |
 
-### Risk Score Thresholds
+Scores combine weighted flags into `Low`, `Medium`, `High`, or `Critical` bands.
 
-| Level | Trigger Condition |
-|---|---|
-| **Low** | Score `< 16`, no `High`/`Critical` flags, fewer than 2 findings |
-| **Medium** | Score `16–41`, or 1 `High` flag, or 2+ lower findings |
-| **High** | Score `42–69`, or 1 `Critical` flag, or 2+ `High` flags |
-| **Critical** | Score `70+`, or `Critical` flag combined with additional findings |
+## Verified live examples
 
-## Honest Scope: What Is Live vs. Out of Scope
+| Sample | Network | Package ID | What it demonstrates |
+| --- | --- | --- | --- |
+| LOFI Token (Mainnet) | Mainnet | `0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503` | Single-module token scan, `LOFI::mint` ABI flag, live Gemini brief |
+| Sui Framework (0x2) | Mainnet | `0x2` | Multi-page GraphQL pagination (69 modules, 928 exposed functions) |
+| Sui System (0x3) | Mainnet | `0x3` | Core system module capability surface |
+| Lofi Slide (Testnet) | Testnet | Quick-try preset | Multi-network Testnet scan with `AdminCap` + badge mint flags |
 
-| Capability | Status |
-|---|---|
-| Live Sui Mainnet & Testnet RPC fetching (`@mysten/sui`) | **Live** |
-| Deterministic 5-category Move ABI scanner + raw ABI inspector | **Live** |
-| One-click Markdown report copy | **Live** |
-| Server-side Gemini summary (`POST /api/analyze`) | **Live when `GEMINI_API_KEY` is set; honest static fallback otherwise** |
-| Full formal verification / runtime bytecode simulation | **Out of scope** (clearly disclosed) |
-| Wallet connect / signing / user accounts | **None (strictly read-only)** |
-
-## Project Structure
+## Project structure
 
 ```text
 yetilens/
-├── api/
-│   └── analyze.js            # Serverless Gemini endpoint + deterministic fallback
-├── public/
-│   └── logo.svg              # Clean monochrome prism vector logo
+├── worker.js                     # Cloudflare Worker entry point (/api/analyze + static assets)
+├── wrangler.jsonc                # Cloudflare Workers configuration (ASSETS -> ./dist)
+├── functions/
+│   └── api/
+│       └── analyze.js            # Server-side Gemini 3.5 Flash-Lite handler + fallback
 ├── src/
+│   ├── App.tsx                   # Hero scanner, network toggle, quick-try presets, sections
 │   ├── components/
-│   │   ├── FaqSection.tsx    # Compact scope & scoring FAQ accordion
-│   │   ├── Navbar.tsx        # Floating glass pill navigation
-│   │   ├── ResultsCard.tsx   # Risk badge, metrics, summary, flags & ABI inspector
-│   │   ├── RiskBadge.tsx     # High-contrast severity badge
-│   │   └── RiskScenarios.tsx # Interactive 5-panel expanding scenario accordion
-│   ├── lib/
-│   │   ├── analyzer.ts       # 5-category Move ABI risk engine & scoring
-│   │   ├── report.ts         # Markdown report formatter
-│   │   ├── sui.ts            # SuiClient RPC fetcher & ID validator
-│   │   └── types.ts          # Strict TypeScript interfaces
-│   ├── App.tsx               # Main layout, scanner hero, topology & trust sections
-│   ├── index.css             # Mesh animations, marquee & editorial styling
-│   └── main.tsx              # React entrypoint
-├── .env.example              # Optional GEMINI_API_KEY documentation
-├── LICENSE                   # MIT License
-├── README.md                 # Judge-ready documentation
-├── SECURITY.md               # Security posture & disclosure policy
-├── worker.js                 # Cloudflare Worker entry point (/api/analyze + static assets)
-└── package.json              # Vite + React + TypeScript + @mysten/sui
+│   │   ├── ResultsCard.tsx       # Risk score hero, live-AI badge, findings, Raw ABI, export
+│   │   ├── RiskScenarios.tsx     # Interactive scenario quick-scan cards
+│   │   └── FaqSection.tsx        # Scope and live-vs-static analysis FAQ
+│   └── lib/
+│       ├── sui.ts                # Sui GraphQL RPC client + Move repr type parser
+│       ├── analyzer.ts           # Deterministic ABI rule engine + score calculator
+│       ├── report.ts             # One-click Markdown security report generator
+│       └── types.ts              # Shared TypeScript interfaces
+├── index.html
+├── package.json
+└── README.md
 ```
 
-## Local Development
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Verify TypeScript and production bundle:
+## Build & deploy (Cloudflare Workers)
 
-```bash
-npm run build
-```
+1. Build the frontend:
+   ```bash
+   npm run build
+   ```
+2. Store your Gemini API key as a Cloudflare Worker secret (optional; falls back cleanly to static summaries without it):
+   ```bash
+   npx wrangler secret put GEMINI_API_KEY
+   ```
+3. Deploy:
+   ```bash
+   npx wrangler deploy
+   ```
 
-## Deploy to Cloudflare Workers
+## Limitations & honest scope
 
-1. Install dependencies and build: `npm install && npm run build`
-2. Set your Gemini key as a Worker secret: `npx wrangler secret put GEMINI_API_KEY`
-3. Deploy: `npx wrangler deploy` (uses `wrangler.jsonc`, `worker.js`, and `dist/`)
-
-## Security & License
-
-Read [SECURITY.md](./SECURITY.md) for architecture boundaries and reporting guidelines. Released under the [MIT License](./LICENSE).
+- **ABI surface only:** YetiLens inspects normalized Move module interfaces, struct abilities, and function signatures. It does **not** decompile or execute Move bytecode, simulate transactions, or verify off-chain multisig custody.
+- **Name-level heuristics:** Some legitimate patterns trigger conservative flags. For example, `LOFI::mint` appears as `public fn mint(...)` in the normalized ABI without revealing One-Time-Witness (OTW) or destroyed-`TreasuryCap` guarantees inside function bodies. Always verify custody and source code on a Sui explorer before interacting.
+- **Not a formal audit:** Use YetiLens as a fast pre-check before signing or diving deeper into full audits.
