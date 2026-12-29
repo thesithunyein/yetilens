@@ -24,6 +24,7 @@
 
 ## For judges
 
+- **58s demo:** https://youtu.be/0PVPGq4lDRg
 - **Live app:** https://yetilens.sithunyein.com
 - **Track:** AI Product (CLAY Hackathon III, Lofi the Yeti x Sui)
 - **Fastest live check (no wallet needed):**
